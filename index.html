@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f3efe5">
+  <title>TTS Enhancer · 宣传片</title>
+  <link rel="stylesheet" href="styles.css?v=2.0.0">
+  <link rel="stylesheet" href="film.css?v=2.0.0">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5h2v14H6zm12 0v14l-9-7z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM6 5l9 7-9 7z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM16 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M5 15v5h14v-5"/></symbol>
+    <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm-7-3a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar-title">
+        <img src="assets/logo.png" alt="">
+        <span>TTS Enhancer <b>Promo</b></span>
+      </div>
+      <div class="topbar-actions">
+        <span class="audio-state" id="audioState"><i></i>正在载入真实音频</span>
+      </div>
+    </header>
+
+    <main class="player" id="player">
+      <div class="stage-shell" id="stageShell">
+        <div class="stage" id="stage">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="ambient ambient-one" aria-hidden="true"></div>
+          <div class="ambient ambient-two" aria-hidden="true"></div>
+
+          <section class="scene scene-intro is-active" data-scene="0" data-duration="4500" aria-label="片头">
+            <div class="intro-copy">
+              <div class="brand-lockup">
+                <img src="assets/logo.png" alt="TTS Enhancer">
+                <div><strong>TTS Enhancer</strong><span>ASTRBOT VOICE PLUGIN</span></div>
+              </div>
+              <p class="eyebrow"><span></span>让文字被理解，让声音有表演</p>
+              <h1>让同一句话，<br><em>真正有戏。</em></h1>
+              <p class="intro-lead">不是简单地把文字读出来，而是先理解角色、情绪与场景，再交给最合适的语音模型。</p>
+              <div class="tag-row">
+                <span>SubAgent 增强</span>
+                <span>13 个适配器</span>
+                <span>多供应商回退</span>
+              </div>
+            </div>
+            <div class="intro-visual" aria-hidden="true">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="orbit orbit-three"></div>
+              <div class="voice-core"><img src="assets/logo.png" alt=""></div>
+              <div class="floating-chip chip-one">情感</div>
+              <div class="floating-chip chip-two">语速</div>
+              <div class="floating-chip chip-three">停顿</div>
+              <div class="floating-chip chip-four">角色</div>
+              <div class="hero-wave" id="heroWave"></div>
+            </div>
+            <div class="intro-footer"><span>同一句话</span><i></i><span>两种表现力</span></div>
+          </section>
+
+          <section class="scene scene-before" data-scene="1" data-duration="13500" aria-label="普通 TTS 原始请求">
+            <div class="scene-heading">
+              <div><span class="scene-index">01 / BEFORE</span><h2>只有文字，<span class="muted">模型只能猜。</span></h2></div>
+              <p>没有情绪、节奏与角色指令，<br>同一句话只剩默认读法。</p>
+            </div>
+            <div class="comparison-grid before-grid">
+              <article class="request-card">
+                <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>Raw TTS Request</span><b>NO ENHANCE</b></div>
+                <div class="request-body">
+                  <div class="request-label"><span>INPUT TEXT</span><b>NO PARAMS</b></div>
+                  <p class="request-text">今天真的有点撑不住了。谢谢你还愿意听我说，不用急着给答案，陪我安静待一会儿就好。等缓过来，我们再一起想办法，一点点来。</p>
+                  <div class="request-payload"><pre>{
+  "text": "今天真的有点撑不住了。谢谢你还愿意听我说……",
+  "voice": "qwen-audio-3.1-tts-plus-michiru"
+}</pre></div>
+                  <div class="missing-row"><span>情绪</span><span>节奏</span><span>角色</span><b>全部缺失</b></div>
+                </div>
+              </article>
+              <article class="audio-card audio-card-plain before-audio">
+                <div class="audio-card-top"><span class="audio-label">直接合成</span><span class="status-pill" data-status="plain">待导入</span></div>
+                <button class="big-play" type="button" data-play="plain" aria-label="播放普通音频"><svg><use href="#i-play"/></svg></button>
+                <canvas class="waveform" id="wavePlain" data-wave="plain" width="560" height="150"></canvas>
+                <div class="audio-meta"><div><span>输入</span><strong>纯文本</strong></div><div><span>表演控制</span><strong>无</strong></div><div><span>时长</span><strong>12.9s</strong></div></div>
+                <p class="audio-note">听得出句子，但听不出“靠近耳边安慰”的力量。</p>
+              </article>
+            </div>
+            <div class="scene-caption"><span class="caption-dot"></span>问题不一定在声音，而在声音之前缺少一层理解。</div>
+          </section>
+
+          <section class="scene scene-after" data-scene="2" data-duration="23500" aria-label="TTS Enhancer 增强对比">
+            <div class="scene-heading">
+              <div><span class="scene-index accent">02 / AFTER</span><h2>先理解怎么演，<span class="accent">再开口。</span></h2></div>
+              <div class="ab-switch" role="group" aria-label="A/B 音频切换">
+                <button type="button" data-ab="plain">普通</button>
+                <button type="button" data-ab="enhanced" class="is-active">增强</button>
+              </div>
+            </div>
+            <div class="comparison-grid after-grid">
+              <article class="decision-card">
+                <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>Enhancement Decision</span><b class="accent">STRUCTURED</b></div>
+                <div class="decision-body">
+                  <div class="decision-top"><span>SubAgent 输出</span><b>tts_enhance</b></div>
+                  <div class="decision-quote">
+                    <span class="seg"><span class="tts-tag">[tired]</span>今天真的有点撑不住了。</span>
+                    <span class="seg"><span class="tts-tag">[sighing]</span>谢谢你还愿意听我说，不用急着给答案，陪我安静待一会儿就好。</span>
+                    <span class="seg"><span class="tts-tag">[empathetic]</span>等缓过来，我们再一起想办法，一点点来。</span>
+                  </div>
+                  <div class="param-grid">
+                    <div><span>情绪</span><strong>疲惫 + 温柔</strong></div>
+                    <div><span>音色</span><strong>青年女性 · 中低音</strong></div>
+                    <div><span>语速</span><strong data-count="speed">0.85×</strong></div>
+                    <div><span>音高</span><strong data-count="pitch">0.90×</strong></div>
+                    <div><span>音量</span><strong data-count="volume">45</strong></div>
+                    <div><span>气息</span><strong>柔和 · 略带沙哑</strong></div>
+                  </div>
+                </div>
+              </article>
+              <article class="audio-card audio-card-enhanced">
+                <div class="audio-card-top"><span class="audio-label" id="afterAudioLabel">增强合成</span><div class="audio-status-group"><span class="status-pill" data-status="plain" data-ab-status="plain" hidden>待导入</span><span class="status-pill" data-status="enhanced" data-ab-status="enhanced">待导入</span></div></div>
+                <button class="big-play" type="button" id="afterPlayButton" data-play="enhanced" aria-label="播放百炼增强音频"><svg><use href="#i-play"/></svg></button>
+                <div class="wave-stack">
+                  <canvas class="waveform" id="waveEnhanced" data-wave="enhanced" data-ab-wave="enhanced" width="560" height="150"></canvas>
+                  <canvas class="waveform" id="wavePlainAfter" data-wave="plain" data-ab-wave="plain" width="560" height="150"></canvas>
+                </div>
+                <div class="audio-meta"><div><span>当前</span><strong id="afterAudioMode">增强</strong></div><div><span>时长</span><strong id="afterAudioDuration">21.1s</strong></div><div><span>控制</span><strong>SubAgent</strong></div></div>
+                <p class="audio-note" id="afterAudioNote">同一段文字，获得更明确的情绪、节奏与角色表达。</p>
+              </article>
+            </div>
+            <div class="mini-flow"><span>读取能力说明书</span><i></i><span>SubAgent 生成参数</span><i></i><span>适配器调用供应商</span><i></i><span class="accent">输出语音</span></div>
+          </section>
+
+          <section class="scene scene-providers" data-scene="3" data-duration="58000" aria-label="百炼与 StepFun A/B 实例">
+            <div class="scene-heading">
+              <div><span class="scene-index accent">03 / PROVIDERS</span><h2>同一套增强能力，<span class="accent">多个供应商实例。</span></h2></div>
+              <p>每个实例独立配置音色与参数，<br>四种情绪，各自普通 / 增强切换着听。</p>
+            </div>
+            <div class="provider-grid">
+              <article class="provider-card" data-provider-card="bailian">
+                <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>百炼 Qwen Audio 3.1 TTS</span><b class="accent">PLUS</b></div>
+                <div class="provider-body">
+                  <div class="provider-card-head"><span class="provider-emotion">委屈 · 闷</span><div class="ab-switch provider-ab" role="group" aria-label="百炼 A/B 切换"><button type="button" data-provider-ab="bailian" data-provider-kind="plain">普通</button><button type="button" data-provider-ab="bailian" data-provider-kind="enhanced" class="is-active">增强</button></div></div>
+                  <p class="provider-quote">“你今天一整天都没理我。我发了好多条消息，一条都没回。……算了，你忙你的吧。”</p>
+                  <div class="instruction-row provider-instructions"><span>委屈闷音</span><span>语速 0.90×</span><span>音高 0.95×</span><span>音量 45</span></div>
+                  <div class="provider-audio">
+                    <button class="big-play" type="button" data-play="providerEnhanced" data-provider-play="bailian" aria-label="播放百炼供应商增强音频"><svg><use href="#i-play"/></svg></button>
+                    <div class="provider-wave-wrap">
+                      <canvas class="waveform" data-wave="providerPlain" data-provider-wave="bailian" data-provider-kind="plain" width="560" height="150" hidden></canvas>
+                      <canvas class="waveform" data-wave="providerEnhanced" data-provider-wave="bailian" data-provider-kind="enhanced" width="560" height="150"></canvas>
+                      <div class="provider-audio-meta"><span data-provider-mode="bailian">增强 · 13.0s</span><div class="audio-status-group"><span class="status-pill" data-status="providerPlain" data-provider-status="bailian" hidden>待导入</span><span class="status-pill" data-status="providerEnhanced" data-provider-status="bailian">待导入</span></div></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="provider-card provider-card-stepfun" data-provider-card="stepfun">
+                <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>StepFun StepAudio 3 TTS</span><b class="accent">EMOTION</b></div>
+                <div class="provider-body">
+                  <div class="provider-card-head"><span class="provider-emotion">冷淡 · 无奈</span><div class="ab-switch provider-ab" role="group" aria-label="StepFun A/B 切换"><button type="button" data-provider-ab="stepfun" data-provider-kind="plain">普通</button><button type="button" data-provider-ab="stepfun" data-provider-kind="enhanced" class="is-active">增强</button></div></div>
+                  <p class="provider-quote">“行吧，你每次都这么说。反正到最后，动手的还是我。改完自己看一眼。”</p>
+                  <div class="instruction-row provider-instructions"><span>冷淡不带起伏</span><span>尾句收平</span><span>语速 0.95×</span><span>播音男声</span></div>
+                  <div class="provider-audio">
+                    <button class="big-play" type="button" data-play="stepfunEnhanced" data-provider-play="stepfun" aria-label="播放 StepFun 增强音频"><svg><use href="#i-play"/></svg></button>
+                    <div class="provider-wave-wrap">
+                      <canvas class="waveform" data-wave="stepfunPlain" data-provider-wave="stepfun" data-provider-kind="plain" width="560" height="150" hidden></canvas>
+                      <canvas class="waveform" data-wave="stepfunEnhanced" data-provider-wave="stepfun" data-provider-kind="enhanced" width="560" height="150"></canvas>
+                      <div class="provider-audio-meta"><span data-provider-mode="stepfun">增强 · 8.2s</span><div class="audio-status-group"><span class="status-pill" data-status="stepfunPlain" data-provider-status="stepfun" hidden>待导入</span><span class="status-pill" data-status="stepfunEnhanced" data-provider-status="stepfun">待导入</span></div></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="scene-caption"><span class="caption-dot"></span>百炼演委屈、StepFun 演冷淡：同一条文案、同一个音色，只切增强开关。</div>
+          </section>
+
+          <section class="scene scene-providers scene-providers-secondary" data-scene="4" data-duration="56000" aria-label="MiMo 与 FishAudio A/B 实例">
+            <div class="scene-heading">
+              <div><span class="scene-index accent">04 / FREE MODELS</span><h2>免费模型，<span class="accent">也能认真表演。</span></h2></div>
+              <p>MiMo 与 FishAudio 同样支持<br>同一条文案的普通 / 增强对照。</p>
+            </div>
+            <div class="provider-grid">
+              <article class="provider-card provider-card-mimo" data-provider-card="mimo">
+                <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>MiMo V2.5 TTS</span><b class="accent">FREE</b></div>
+                <div class="provider-body">
+                  <div class="provider-card-head"><span class="provider-emotion">兴奋 · 反转</span><div class="ab-switch provider-ab" role="group" aria-label="MiMo A/B 切换"><button type="button" data-provider-ab="mimo" data-provider-kind="plain">普通</button><button type="button" data-provider-ab="mimo" data-provider-kind="enhanced" class="is-active">增强</button></div></div>
+                  <p class="provider-quote">“真的过了？——过了！名单都出来了，还能有假？我就说嘛，你肯定行！”</p>
+                  <div class="instruction-row provider-instructions"><span>先疑后炸</span><span>语速偏快</span><span>句尾带笑</span><span>预置音色</span></div>
+                  <div class="provider-audio">
+                    <button class="big-play" type="button" data-play="mimoEnhanced" data-provider-play="mimo" aria-label="播放 MiMo 增强音频"><svg><use href="#i-play"/></svg></button>
+                    <div class="provider-wave-wrap">
+                      <canvas class="waveform" data-wave="mimoPlain" data-provider-wave="mimo" data-provider-kind="plain" width="560" height="150" hidden></canvas>
+                      <canvas class="waveform" data-wave="mimoEnhanced" data-provider-wave="mimo" data-provider-kind="enhanced" width="560" height="150"></canvas>
+                      <div class="provider-audio-meta"><span data-provider-mode="mimo">增强 · 7.3s</span><div class="audio-status-group"><span class="status-pill" data-status="mimoPlain" data-provider-status="mimo" hidden>待导入</span><span class="status-pill" data-status="mimoEnhanced" data-provider-status="mimo">待导入</span></div></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="provider-card provider-card-fish" data-provider-card="fish">
+                <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>FishAudio S2.1 Pro Free</span><b class="accent">FREE</b></div>
+                <div class="provider-body">
+                  <div class="provider-card-head"><span class="provider-emotion">耳语 · 紧绷</span><div class="ab-switch provider-ab" role="group" aria-label="FishAudio A/B 切换"><button type="button" data-provider-ab="fish" data-provider-kind="plain">普通</button><button type="button" data-provider-ab="fish" data-provider-kind="enhanced" class="is-active">增强</button></div></div>
+                  <p class="provider-quote">“别出声。有人在门口停下来了——你听。”</p>
+                  <div class="instruction-row provider-instructions"><span>耳语气声</span><span>极轻</span><span>语速 0.75×</span><span>内联表演标签</span></div>
+                  <div class="provider-audio">
+                    <button class="big-play" type="button" data-play="fishEnhanced" data-provider-play="fish" aria-label="播放 FishAudio 增强音频"><svg><use href="#i-play"/></svg></button>
+                    <div class="provider-wave-wrap">
+                      <canvas class="waveform" data-wave="fishPlain" data-provider-wave="fish" data-provider-kind="plain" width="560" height="150" hidden></canvas>
+                      <canvas class="waveform" data-wave="fishEnhanced" data-provider-wave="fish" data-provider-kind="enhanced" width="560" height="150"></canvas>
+                      <div class="provider-audio-meta"><span data-provider-mode="fish">增强 · 7.1s</span><div class="audio-status-group"><span class="status-pill" data-status="fishPlain" data-provider-status="fish" hidden>待导入</span><span class="status-pill" data-status="fishEnhanced" data-provider-status="fish">待导入</span></div></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="scene-caption"><span class="caption-dot"></span>MiMo 演兴奋、FishAudio 演耳语：免费模型也能把情绪演到位。</div>
+          </section>
+
+          <section class="scene scene-principle" data-scene="5" data-duration="9000" aria-label="原理说明">
+            <div class="scene-heading principle-heading">
+              <div><span class="scene-index">05 / HOW IT WORKS</span><h2>不是换声音，<span class="accent">是让模型先读懂怎么演。</span></h2></div>
+              <p>把供应商能力变成可读文档，<br>让 SubAgent 在正确边界内生成参数。</p>
+            </div>
+            <div class="pipeline">
+              <article class="pipeline-card"><span class="step-no">01</span><div class="step-icon"><svg><use href="#i-spark"/></svg></div><h3>能力说明书</h3><p>读取 providers/docs<br>了解音色、语言与参数边界</p><code>capability.md</code></article>
+              <div class="pipeline-arrow"><svg><use href="#i-arrow"/></svg></div>
+              <article class="pipeline-card"><span class="step-no">02</span><div class="step-icon"><svg><use href="#i-mic"/></svg></div><h3>SubAgent 增强</h3><p>结合上下文与人格<br>生成情感、语速和风格指令</p><code>tts_enhance</code></article>
+              <div class="pipeline-arrow"><svg><use href="#i-arrow"/></svg></div>
+              <article class="pipeline-card"><span class="step-no">03</span><div class="step-icon"><svg><use href="#i-volume"/></svg></div><h3>适配器调用</h3><p>按供应商 Schema 校验<br>清理无效或越界参数</p><code>adapter.call_api()</code></article>
+              <div class="pipeline-arrow"><svg><use href="#i-arrow"/></svg></div>
+              <article class="pipeline-card"><span class="step-no">04</span><div class="step-icon"><svg><use href="#i-check"/></svg></div><h3>合成与回退</h3><p>成功后播放并留存记录<br>失败时按优先级切换供应商</p><code>fallback + record</code></article>
+            </div>
+            <div class="principle-bottom">
+              <div class="param-panel">
+                <div class="panel-title"><span>SubAgent 输出 · 示意</span><b>STRUCTURED</b></div>
+                <pre>{
+  "emotion": "gentle-but-confident",
+  "speed": 0.92,
+  "pause": "natural",
+  "style": "reassuring"
+}</pre>
+              </div>
+              <div class="principle-note"><span class="note-mark">“</span><p>增强不是凭空发挥，而是在供应商支持的能力范围内，把用户的表达意图翻译成可执行参数。</p><div><span>人格路由</span><span>优先级回退</span><span>合成记录</span></div></div>
+            </div>
+          </section>
+
+          <section class="scene scene-next" data-scene="6" data-duration="25680" aria-label="声音场景：qwen-audio-3.1-tts-next">
+            <div class="scene-heading">
+              <div><span class="scene-index accent">06 / SOUND SCENES</span><h2>不止一句台词，<span class="accent">一句话就是一个场景。</span></h2></div>
+              <p>台词、音效、环境音写进同一段提示词，<br>模型自己把它们排进时间。</p>
+            </div>
+            <div class="provider-grid next-grid">
+              <article class="provider-card next-card" data-next-card="rain">
+                <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>百炼 qwen-audio-3.1-tts-next</span><b class="accent">SCENE 01</b></div>
+                <div class="provider-body">
+                  <div class="provider-card-head next-head"><span class="provider-emotion">雨夜电台 · 低声旁白</span><span class="next-dur">12.9s · 立体声</span></div>
+                  <p class="provider-quote">“凌晨两点，雨还没停。你要是也睡不着，就听我说会儿话。”</p>
+                  <div class="instruction-row provider-instructions"><span>雨声铺底</span><span>远处闷雷</span><span>电流底噪</span><span>一次生成</span></div>
+                  <div class="next-prompt">
+                    <span>PROMPT</span>
+                    <p>深夜电台片头；女声贴近麦克风，语速放慢；<br>窗外雨声、远处闷雷、一点电流底噪。</p>
+                    <i>1 次调用 · 不需要额外音效素材</i>
+                  </div>
+                  <div class="provider-audio">
+                    <button class="big-play" type="button" data-play="nextRain" aria-label="播放雨夜电台"><svg><use href="#i-play"/></svg></button>
+                    <div class="provider-wave-wrap">
+                      <canvas class="waveform" id="waveNextRain" data-wave="nextRain" width="560" height="150"></canvas>
+                      <div class="provider-audio-meta"><span>台词 + 环境音</span><span class="next-tag">48 kHz</span></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="provider-card next-card" data-next-card="game">
+                <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>百炼 qwen-audio-3.1-tts-next</span><b class="accent">SCENE 02</b></div>
+                <div class="provider-body">
+                  <div class="provider-card-head next-head"><span class="provider-emotion">游戏台词 · 少女冷声</span><span class="next-dur">9.6s · 立体声</span></div>
+                  <p class="provider-quote">“你终于来了。我等这一天，等了很久。”</p>
+                  <div class="instruction-row provider-instructions"><span>脚步回声</span><span>剑出鞘</span><span>金属回响</span><span>一次生成</span></div>
+                  <div class="next-prompt">
+                    <span>PROMPT</span>
+                    <p>游戏角色登场；少女，声音偏冷；<br>脚步回声、剑出鞘、金属回响。</p>
+                    <i>1 次调用 · 台词与音效同轨</i>
+                  </div>
+                  <div class="provider-audio">
+                    <button class="big-play" type="button" data-play="nextGame" aria-label="播放游戏台词"><svg><use href="#i-play"/></svg></button>
+                    <div class="provider-wave-wrap">
+                      <canvas class="waveform" id="waveNextGame" data-wave="nextGame" width="560" height="150"></canvas>
+                      <div class="provider-audio-meta"><span>台词 + 音效</span><span class="next-tag">48 kHz</span></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="scene-caption"><span class="caption-dot"></span>同一段提示词里写清场景、人物与音效；生成完就是一条能直接用的声音素材。</div>
+          </section>
+
+          <section class="scene scene-studio" data-scene="7" data-duration="8500" aria-label="TTS Studio 工作台">
+            <div class="scene-heading">
+              <div><span class="scene-index">07 / TTS STUDIO</span><h2>音色与合成记录，<span class="accent">都在一个页面。</span></h2></div>
+              <p>供应商标签、认证配置、音色列表与试听，<br>沿用真实 TTS Studio 的页面结构。</p>
+            </div>
+            <div class="studio-window">
+              <div class="studio-volumebar"><svg><use href="#i-volume"/></svg><span>全局音量</span><div class="volume-track"><i></i></div><b>80%</b></div>
+              <aside class="studio-sidebar">
+                <div class="studio-brand"><svg><use href="#i-mic"/></svg><span>TTS 增强</span></div>
+                <div class="sidebar-divider"></div>
+                <div class="studio-nav is-active"><svg><use href="#i-volume"/></svg><span>音色管理</span></div>
+                <div class="studio-nav"><svg><use href="#i-record"/></svg><span>合成记录</span></div>
+              </aside>
+              <div class="studio-main">
+                <h1>TTS 音色管理</h1>
+                <div class="studio-content-panel">
+                  <div class="provider-tabs"><span class="is-active">StepFun StepAudio 3 TTS</span><span>Qwen Audio 3.1 TTS</span><span>百炼 MiniMax Speech 2.8</span></div>
+                  <div class="auth-config"><label>认证配置</label><div class="auth-select">StepFun 主账号<span class="select-caret"></span></div></div>
+                  <div class="clone-tip"><svg><use href="#i-spark"/></svg><span>需要设计或克隆新音色？</span><span class="studio-external-link">前往 StepFun 官方音色工作台<svg><use href="#i-arrow"/></svg></span></div>
+                  <div class="voice-list-head"><h3>音色列表</h3><button type="button">刷新</button></div>
+                  <div class="sf-table-wrap">
+                    <table class="sf-voice-table">
+                      <thead><tr><th>名称</th><th>Voice ID</th><th>描述</th><th>推荐场景</th><th>操作</th></tr></thead>
+                      <tbody>
+                        <tr><td>磁性男声</td><td><code>cixingnansheng</code></td><td>深情厚重，有感染力</td><td><span class="scene-tag">有声书</span><span class="scene-tag">情感陪伴</span></td><td><button type="button">复制</button><button type="button">预览</button></td></tr>
+                        <tr><td>气质温婉</td><td><code>elegantgentle-female</code></td><td>温柔优雅</td><td><span class="scene-tag">客服与业务办理</span><span class="scene-tag">口播</span></td><td><button type="button">复制</button><button type="button">预览</button></td></tr>
+                        <tr><td>Jake</td><td><code>Jake</code></td><td><span class="sf-empty">—</span></td><td><span class="sf-empty">—</span></td><td><button type="button">复制</button><button type="button">预览</button></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="studio-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14.5 9.2-6.3 1.1 3.4 6.6-2.6 1.3-3.4-6.6L5 18.4z"/></svg><i class="tap"></i></div>
+            </div>
+            <div class="scene-caption"><span class="caption-dot"></span>按真实 TTS Studio 结构还原；音色字段来自 StepAudio 3 适配器测试样本。</div>
+          </section>
+
+          <section class="scene scene-outro" data-scene="7" data-duration="5500" aria-label="片尾">
+            <div class="outro-glow" aria-hidden="true"></div>
+            <div class="outro-content">
+              <img class="outro-logo" src="assets/logo.png" alt="TTS Enhancer">
+              <p class="eyebrow"><span></span>TTS ENHANCER FOR ASTRBOT</p>
+              <h2>让角色开口，<br><em>也让角色像角色。</em></h2>
+              <p class="outro-lead">从“读出来”，到“演出来”。</p>
+              <a class="outro-cta" href="https://github.com/sch-chun/astrbot_plugin_tts_enhancer" target="_blank" rel="noreferrer"><span>安装 TTS Enhancer</span><svg><use href="#i-arrow"/></svg></a>
+              <div class="outro-meta"><span>AstrBot ≥ 4.30.0</span><i></i><span>Python ≥ 3.12</span><i></i><span>v2.0.0</span><i></i><span>13 个适配器</span></div>
+              <code>github.com/sch-chun/astrbot_plugin_tts_enhancer</code>
+            </div>
+            <div class="outro-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </section>
+
+          <div class="wipe" id="wipe" aria-hidden="true"><i></i></div>
+
+          <div class="film-hud" aria-hidden="true">
+            <div class="film-progress" id="filmProgress"></div>
+            <div class="film-counter"><span id="filmSceneName">片头</span><b id="filmCounter">01 / 08</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="transport">
+          <button class="icon-button" id="prevScene" type="button" aria-label="上一个场景"><svg><use href="#i-prev"/></svg></button>
+          <button class="play-button" id="playPause" type="button" aria-label="播放宣传片"><svg><use href="#i-play"/></svg></button>
+          <button class="icon-button" id="nextScene" type="button" aria-label="下一个场景"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <div class="timeline" id="timeline" aria-label="场景时间轴"></div>
+        <div class="timecode"><span id="currentTime">00:00</span><i>/</i><span id="totalTime">02:58</span></div>
+        <div class="control-actions">
+          <button class="control-button" id="recordMode" type="button" title="隐藏控制器，进入录制模式"><svg><use href="#i-record"/></svg><span>录制模式</span></button>
+          <button class="icon-button" id="fullscreen" type="button" aria-label="全屏"><svg><use href="#i-fullscreen"/></svg></button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="page-foot"><span>空格 播放 / 暂停</span><span>← → 切换场景</span><span>A / B 切换音频</span><span>R 录制模式</span><span>F 全屏</span></footer>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <pre id="dbg" hidden></pre>
+  <script src="film.js?v=2.0.0"></script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,261 @@
+/* ==========================================================================
+   film.css — 全片动效层（与 styles.css 叠加，只新增，不覆盖视觉基因）
+   所有动效都由 JS 写入的 CSS 变量驱动，元素本身不持有时间状态：
+     --p    揭示进度 0→1（默认 1，没有补间的元素保持常显）
+     --cam  镜头推近 0→1
+     --w    纸片擦除位置 -1 → 0 → 1
+     --k    A/B 拨杆位置 0→1
+     --j    JSON 打字 / 计数辅助
+   ========================================================================== */
+
+/* ---------- 场景：关掉原来的 CSS 过渡，改由时间轴控制 ---------- */
+.scene { transition: none !important; }
+.scene.is-active {
+  transform: translateY(0) scale(calc(1 + var(--cam, 0) * 0.018));
+  transform-origin: 50% 62%;
+}
+
+/* ---------- 纸片擦除：一页奶油色从左侧翻过 ---------- */
+.wipe {
+  position: absolute; inset: 0; z-index: 40; pointer-events: none;
+  opacity: 0; transform: translateX(calc(var(--w, -2) * 100%));
+  background: #f3efe5;
+  box-shadow: 0 0 70px 18px rgba(23, 32, 51, 0.28);
+}
+.wipe i {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 6px;
+  background: linear-gradient(90deg, rgba(39, 75, 122, 0.5), rgba(39, 75, 122, 0));
+}
+
+/* ---------- 通用揭示 ---------- */
+.rv { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 14px); }
+.rv-s { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 10px); scale: calc(0.985 + var(--p, 1) * 0.015); }
+.rv-b { opacity: var(--p, 1); scale: calc(0.9 + var(--p, 1) * 0.1); }
+
+/* 标题：从下方顶上来，带一点裁切 */
+.scene-heading h2,
+.scene-intro h1,
+.outro-content h2,
+.principle-heading h2 {
+  clip-path: inset(0 0 calc((1 - var(--p, 1)) * 106%) 0);
+  translate: 0 calc((1 - var(--p, 1)) * 16px);
+  opacity: var(--p, 1);
+}
+.scene-index { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 8px); }
+.scene-heading > p { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 10px); }
+
+/* ---------- 片头 ---------- */
+.brand-lockup { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 12px); }
+.intro-lead { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 12px); }
+.tag-row span { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 10px); }
+.intro-footer { opacity: var(--p, 1); }
+.intro-visual .orbit { opacity: calc(var(--p, 1) * 0.9); scale: calc(0.86 + var(--p, 1) * 0.14); }
+.voice-core { opacity: var(--p, 1); scale: calc(0.72 + var(--p, 1) * 0.28); }
+.floating-chip { opacity: var(--p, 1); scale: calc(0.85 + var(--p, 1) * 0.15); }
+#heroWave { opacity: var(--p, 1); }
+#heroWave i { transform-origin: 50% 100%; scale: 1 calc(0.2 + var(--p, 1) * 0.8); }
+
+/* ---------- BEFORE ---------- */
+.request-card, .audio-card, .decision-card, .provider-card, .studio-window {
+  opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 18px);
+}
+.request-label, .decision-top, .window-bar { opacity: var(--p, 1); }
+.request-text { opacity: var(--p, 1); }
+.request-payload { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 8px); }
+.request-payload .caret { display: inline-block; width: 7px; height: 13px; background: #172033; vertical-align: -2px; animation: blink 900ms steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.missing-row span { opacity: var(--p, 1); scale: calc(0.92 + var(--p, 1) * 0.08); }
+.missing-row b { opacity: var(--p, 1); }
+.audio-meta > div, .audio-note { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 8px); }
+.scene-caption { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 8px); }
+.caption-dot { scale: calc(0.4 + var(--p, 1) * 0.6); }
+
+/* ---------- AFTER ---------- */
+.decision-quote { opacity: var(--p, 1); }
+.decision-quote .seg { display: block; opacity: calc(0.42 + var(--p, 0) * 0.58); }
+.decision-quote .seg .tts-tag { opacity: calc(0.34 + var(--p, 0) * 0.66); }
+.param-grid > div { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 14px); }
+.mini-flow { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 8px); }
+.mini-flow i { transform-origin: left; }
+.tts-tag {
+  display: inline-block; margin-right: 6px; padding: 2px 7px; border-radius: 7px;
+  border: 1px solid rgba(39, 75, 122, 0.3); color: #274b7a;
+  font: 600 12px/1.35 "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: 0;
+  vertical-align: 1px;
+}
+.decision-quote .seg.live .tts-tag { color: #f7f3ea; border-color: #274b7a; background: #274b7a; }
+.decision-quote .seg.live { opacity: 1; }
+.decision-quote .seg.past { opacity: 0.62; }
+.decision-quote .seg.future { opacity: 0.36; }
+#afterPlayButton { opacity: var(--bp, 1); scale: calc(0.82 + var(--bp, 1) * 0.18); }
+
+/* A/B 拨杆：一个滑块在两段文字下滑动 */
+.ab-switch { position: relative; }
+.ab-switch::before {
+  content: ""; position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 2px;
+  width: calc(50% - 2px); border-radius: 999px;
+  background: rgba(39, 75, 122, 0.1);
+  transform: translateX(calc(var(--k, 1) * 100%));
+}
+.ab-switch button { position: relative; z-index: 1; }
+.ab-switch button.is-active { background: none !important; color: #172033 !important; font-weight: 700; }
+.ab-switch.is-enhanced button.is-active, .ab-switch button.is-active { transition: none; }
+.ab-switch button { color: #8b93a2; }
+
+/* 波形时间码 */
+.wave-clock {
+  position: absolute; right: 2px; top: -2px;
+  font: 10px/1 "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.04em;
+  color: #7f8da2; opacity: var(--p, 0);
+}
+.card-wave-slot { position: relative; }
+
+/* ---------- PROVIDERS ---------- */
+.provider-quote { opacity: var(--p, 1); }
+.instruction-row span { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 8px); }
+.provider-audio { opacity: var(--p, 1); }
+.provider-audio-meta { opacity: var(--p, 1); }
+.provider-card.is-dim { opacity: calc(var(--dim, 0)); }
+.provider-card { transition: none; }
+
+/* ---------- 原理 ---------- */
+.pipeline-card { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 22px); }
+.pipeline-arrow { opacity: var(--p, 1); }
+.pipeline-arrow svg { transform-origin: center; scale: calc(0.2 + var(--p, 1) * 0.8); }
+.param-panel, .principle-note { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 14px); }
+
+/* ---------- STUDIO ---------- */
+.studio-volumebar, .studio-sidebar { opacity: var(--p, 1); }
+.studio-nav { opacity: var(--p, 1); translate: calc((1 - var(--p, 1)) * -10px) 0; }
+.studio-main h1 { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 10px); }
+.studio-content-panel { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 16px); }
+.provider-tabs span { opacity: var(--p, 1); }
+.auth-config, .clone-tip, .voice-list-head { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 10px); }
+.sf-voice-table tbody tr { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 10px); }
+
+/* 演示光标 */
+.studio-cursor {
+  position: absolute; z-index: 20; width: 26px; height: 26px; pointer-events: none;
+  opacity: var(--p, 0);
+  translate: calc(var(--cx, 0) * 1px) calc(var(--cy, 0) * 1px);
+}
+.studio-cursor svg { width: 22px; height: 22px; fill: #172033; filter: drop-shadow(0 3px 6px rgba(23, 32, 51, 0.4)); }
+.studio-cursor .tap {
+  position: absolute; left: -14px; top: -14px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(39, 75, 122, 0.5); opacity: calc(var(--tap, 0) * (1 - var(--tap, 0)) * 3.2);
+  scale: calc(0.4 + var(--tap, 0) * 0.9);
+}
+
+/* ---------- 片尾 ---------- */
+.outro-logo { opacity: var(--p, 1); scale: calc(0.8 + var(--p, 1) * 0.2); }
+.outro-lead, .outro-cta, .outro-meta, .outro-content code { opacity: var(--p, 1); translate: 0 calc((1 - var(--p, 1)) * 10px); }
+.outro-wave i { transform-origin: 50% 100%; scale: 1 calc(var(--p, 1)); }
+.outro-glow { opacity: calc(var(--p, 1) * 0.9); }
+
+/* ---------- 播放键 ---------- */
+.big-play .ring {
+  position: absolute; inset: -7px; border-radius: 50%;
+  border: 1px solid rgba(39, 75, 122, 0.45);
+  opacity: calc(var(--pulse, 0) * 0.5);
+  scale: calc(1 + var(--pulse, 0) * 0.18);
+  pointer-events: none;
+}
+.big-play { position: relative; }
+
+/* ---------- 渲染 / 录制模式 ---------- */
+html.render .topbar,
+html.render .controls,
+html.render .page-foot,
+html.render .film-hud { display: none !important; }
+html.render .app { padding: 0; background: #eee8dc; min-height: 100vh; justify-content: center; }
+html.render .player { width: 100vw; }
+html.render .stage-shell { width: 100vw !important; height: 100vh !important; }
+html.render body { overflow: hidden; }
+
+/* 舞台绘图区边框（录制时不该有），保留纸感网格 */
+html.render .stage-shell { border-radius: 0; border: 0; box-shadow: none; }
+
+
+/* ---------- 补充：波形堆叠 / 决策分句 / 供应商聚焦 ---------- */
+.wave-stack { position: relative; height: 126px; }
+.wave-stack .waveform { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; }
+#wavePlainAfter { opacity: var(--g, 1); }
+
+.decision-quote .seg { margin-bottom: 6px; }
+.decision-quote .seg:last-child { margin-bottom: 0; }
+.decision-quote { font-size: inherit; }
+
+.provider-card { transition: box-shadow 420ms ease, border-color 420ms ease, transform 420ms ease; }
+.provider-card.is-focus { box-shadow: 0 26px 70px rgba(23, 32, 51, 0.22), 0 0 0 1px rgba(39, 75, 122, 0.28) inset; }
+.provider-card:not(.is-focus) { filter: brightness(0.992); }
+
+.studio-window { position: relative; }
+
+
+
+
+.sf-voice-table tbody tr.is-tap { background: rgba(39, 75, 122, 0.07); }
+
+
+
+
+
+.waveform { background: transparent !important; border-color: transparent !important; }
+
+
+.hero-wave { background: transparent !important; border-color: transparent !important; }
+
+
+
+.principle-note { display: flex; flex-direction: column; justify-content: center; }
+
+
+
+/* ---------- 浏览器拦自动播放时的起播提示 ---------- */
+#startHint {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 16px; z-index: 60;
+  padding: 16px 26px 16px 16px; border: 1px solid rgba(23, 32, 51, 0.14);
+  border-radius: 18px; background: rgba(243, 239, 229, 0.95);
+  box-shadow: 0 24px 64px rgba(23, 32, 51, 0.18); cursor: pointer;
+  font: 500 15px/1.35 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #172033; backdrop-filter: blur(6px);
+}
+#startHint .sh-play {
+  width: 46px; height: 46px; border-radius: 50%; background: #274b7a;
+  display: grid; place-items: center; flex: 0 0 46px;
+}
+#startHint .sh-play svg { width: 18px; height: 18px; margin-left: 2px; fill: currentColor; color: #f3efe5; }
+#startHint .sh-text { display: flex; flex-direction: column; gap: 4px; }
+#startHint small { color: #6d7a8c; font-size: 12px; font-weight: 400; }
+#startHint:hover { background: #fff; }
+html.render #startHint { display: none !important; }
+
+/* ---------------- 06 声音场景（qwen-audio-3.1-tts-next） ---------------- */
+.next-grid { margin-top: 4px; }
+.next-card .provider-body { padding-top: 22px; }
+.next-head { width: 100%; }
+.next-dur {
+  color: var(--muted); font-size: 12px; letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.next-tag { color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
+.next-card .provider-audio-meta { justify-content: space-between; }
+.next-card .provider-quote { font-size: 17px; }
+.next-prompt {
+  margin-top: 18px; padding: 13px 16px 14px;
+  border: 1px dashed rgba(39, 75, 122, 0.22); border-radius: 14px;
+  background: rgba(39, 75, 122, 0.035);
+}
+.next-prompt span {
+  display: block; font: 600 10px/1 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: 0.18em; color: #98a1af;
+}
+.next-prompt p {
+  margin: 8px 0 0; color: #41536d;
+  font: 400 12.5px/1.75 "SFMono-Regular", ui-monospace, Consolas, "Microsoft YaHei", monospace;
+}
+.next-prompt i {
+  display: block; margin-top: 7px; font-style: normal;
+  font-size: 11px; letter-spacing: 0.03em; color: #8b95a4;
+}
