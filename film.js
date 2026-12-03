@@ -33,6 +33,8 @@
   const LABEL = { intro: '片头', before: '普通 TTS', after: '增强对比', providers: '百炼 × StepFun', free: 'MiMo × FishAudio', principle: '原理说明', next: '声音场景', studio: 'TTS Studio', outro: '片尾' };
 
   /* ---------------- 音频 ---------------- */
+  const AUDIO_V = '2.0.1';
+  const audioUrl = (file) => `audio/${file}?v=${AUDIO_V}`;
   const FILES = {
     plain: 'plain.mp3',
     enhanced: 'enhanced.mp3',
@@ -74,7 +76,7 @@
     await Promise.all(Object.entries(FILES).map(async ([kind, file]) => {
       try {
         delete STATE.buffers[kind];
-        const res = await fetch(`audio/${file}`, { cache: 'no-store' });
+        const res = await fetch(audioUrl(file));
         if (!res.ok) throw new Error(String(res.status));
         const raw = await res.arrayBuffer();
         const buf = await ac.decodeAudioData(raw);
@@ -851,7 +853,7 @@
     if (!ctx) return;
     for (const file of ['audio/bgm-8bit-loop.mp3', 'audio/bgm-8bit-loop.wav']) {
       try {
-        const res = await fetch(file, { cache: 'no-store' });
+        const res = await fetch(`${file}?v=${AUDIO_V}`);
         if (!res.ok) throw new Error(String(res.status));
         BGM.buf = await ctx.decodeAudioData(await res.arrayBuffer());
         return;
@@ -1108,8 +1110,10 @@
       shell.style.height = '100vh';
       return;
     }
-    const horizontalPadding = isRecord ? 0 : window.innerWidth <= 900 ? 24 : 48;
-    const verticalReserve = isRecord ? 0 : window.innerHeight <= 900 ? 150 : 180;
+    const mobile = window.innerWidth <= 900;
+    const landscape = window.matchMedia('(orientation: landscape)').matches;
+    const horizontalPadding = isRecord ? 0 : mobile ? (landscape ? 12 : 24) : 48;
+    const verticalReserve = isRecord ? 0 : mobile ? (landscape ? 86 : 138) : (window.innerHeight <= 900 ? 150 : 180);
     const w = Math.max(320, Math.min(1600, window.innerWidth - horizontalPadding, (window.innerHeight - verticalReserve) * (16 / 9)));
     shell.style.width = `${w}px`;
     shell.style.height = `${w * (9 / 16)}px`;
@@ -1254,10 +1258,16 @@
     }
   }
 
-  async function toggleFullscreen() {
+  async function toggleFullscreen(lockLandscape = false) {
     try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      else await document.exitFullscreen();
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+        if (lockLandscape && screen.orientation && screen.orientation.lock) {
+          try { await screen.orientation.lock('landscape'); } catch (error) { /* 桌面端或浏览器不支持，忽略 */ }
+        }
+      } else {
+        await document.exitFullscreen();
+      }
     } catch (error) {
       showToast('当前浏览器不支持全屏');
     }
@@ -1391,7 +1401,8 @@
   $('#doneAudio')?.addEventListener('click', closeModal);
   $('#clearAudio')?.addEventListener('click', clearAudio);
   $('#recordMode')?.addEventListener('click', toggleRecordMode);
-  $('#fullscreen')?.addEventListener('click', toggleFullscreen);
+  $('#fullscreen')?.addEventListener('click', () => toggleFullscreen());
+  $('#mobileFullscreen')?.addEventListener('click', () => toggleFullscreen(true));
   $('#audioModal')?.addEventListener('click', (event) => {
     if (event.target === $('#audioModal')) closeModal();
   });

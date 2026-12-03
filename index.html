@@ -5,8 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f3efe5">
   <title>TTS Enhancer · 宣传片</title>
-  <link rel="stylesheet" href="styles.css?v=2.0.0">
-  <link rel="stylesheet" href="film.css?v=2.0.0">
+  <meta name="description" content="AstrBot 插件 TTS Enhancer 的 156 秒宣传页：9 个场景，12 段真实多供应商 TTS 样例，同一句话的普通合成与增强表演对比。">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TTS Enhancer">
+  <meta property="og:title" content="TTS Enhancer 宣传片 · 让同一句话真正有戏">
+  <meta property="og:description" content="156 秒、9 个场景、12 段真实多供应商 TTS 样例：先理解角色与情绪，再开口。">
+  <meta property="og:url" content="https://github.com/sch-chun/tts-enhancer-promo">
+  <meta property="og:image" content="https://raw.githubusercontent.com/sch-chun/tts-enhancer-promo/main/assets/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TTS Enhancer 宣传片片头：让同一句话，真正有戏。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TTS Enhancer 宣传片 · 让同一句话真正有戏">
+  <meta name="twitter:description" content="156 秒、9 个场景、12 段真实多供应商 TTS 样例：先理解角色与情绪，再开口。">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/sch-chun/tts-enhancer-promo/main/assets/og.jpg">
+
+  <link rel="stylesheet" href="styles.css?v=2.0.1">
+  <link rel="stylesheet" href="film.css?v=2.0.1">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -35,6 +53,11 @@
         <span class="audio-state" id="audioState"><i></i>正在载入真实音频</span>
       </div>
     </header>
+
+    <div class="mobile-tip" id="mobileTip">
+      <span>竖屏画面较小，横屏观看更清楚</span>
+      <button type="button" id="mobileFullscreen">横屏全屏</button>
+    </div>
 
     <main class="player" id="player">
       <div class="stage-shell" id="stageShell">
@@ -360,7 +383,7 @@
 
           <div class="film-hud" aria-hidden="true">
             <div class="film-progress" id="filmProgress"></div>
-            <div class="film-counter"><span id="filmSceneName">片头</span><b id="filmCounter">01 / 08</b></div>
+            <div class="film-counter"><span id="filmSceneName">片头</span><b id="filmCounter">01 / 09</b></div>
           </div>
         </div>
       </div>
@@ -372,7 +395,7 @@
           <button class="icon-button" id="nextScene" type="button" aria-label="下一个场景"><svg><use href="#i-next"/></svg></button>
         </div>
         <div class="timeline" id="timeline" aria-label="场景时间轴"></div>
-        <div class="timecode"><span id="currentTime">00:00</span><i>/</i><span id="totalTime">02:58</span></div>
+        <div class="timecode"><span id="currentTime">00:00</span><i>/</i><span id="totalTime">02:36</span></div>
         <div class="control-actions">
           <button class="control-button" id="recordMode" type="button" title="隐藏控制器，进入录制模式"><svg><use href="#i-record"/></svg><span>录制模式</span></button>
           <button class="icon-button" id="fullscreen" type="button" aria-label="全屏"><svg><use href="#i-fullscreen"/></svg></button>
@@ -386,7 +409,7 @@
   <div class="toast" id="toast" role="status"></div>
 
   <pre id="dbg" hidden></pre>
-  <script src="film.js?v=2.0.0"></script>
+  <script src="film.js?v=2.0.1"></script>
 </body>
 </html>
 

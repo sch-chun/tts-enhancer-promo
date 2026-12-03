@@ -72,6 +72,7 @@ svg { width: 22px; height: 22px; fill: currentColor; flex: 0 0 auto; }
 .stage-shell {
   position: relative;
   width: 100%;
+  margin: 0 auto;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1310,3 +1311,63 @@ body.record-mode .app {
   .dropzone-grid { grid-template-columns: 1fr; }
   .audio-modal { padding: 22px; }
 }
+
+/* ---------------- 手机与窄屏 ---------------- */
+.mobile-tip {
+  display: none;
+  width: min(1600px, 100%);
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(251, 248, 241, 0.92);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mobile-tip button {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #f7f3ea;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-tip span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .mobile-tip { display: flex; }
+  .icon-button,
+  .play-button { min-width: 40px; min-height: 40px; }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .app { padding: 6px; }
+  .topbar,
+  .page-foot,
+  .mobile-tip { display: none; }
+  .player { gap: 6px; }
+  .stage-shell { border-radius: 10px; }
+  .controls { min-height: 46px; padding: 5px 8px; gap: 10px; }
+}
+
+@media (max-width: 700px) {
+  .controls { width: 100%; flex-wrap: wrap; gap: 8px; }
+  .transport { gap: 5px; }
+  .timeline { order: 3; flex: 1 1 100%; width: 100%; min-width: 0; height: 20px; }
+  .control-actions { margin-left: auto; }
+  .page-foot { display: none; }
+}
+

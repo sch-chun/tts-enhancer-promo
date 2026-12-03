@@ -1,5 +1,7 @@
 # TTS Enhancer 宣传页（静态源码）
 
+![check](https://github.com/sch-chun/tts-enhancer-promo/actions/workflows/check.yml/badge.svg)
+
 AstrBot 插件 **TTS Enhancer** 的 156 秒宣传片配套页面。纯静态，无构建步骤，
 `index.html` 直接加载 `film.js` / `film.css`，音频走相对路径 `audio/`。
 
@@ -15,15 +17,42 @@ python -m http.server 8080
 - 正常浏览：打开即自动播放（浏览器拦截自动播放时会提示点击）
 - 影院模式：`?render=1`，隐藏所有 UI，只剩 1600×900 画面
 - 定格某帧：`?render=1&t=122000`（毫秒）
+- 手机端：竖屏会提示横屏全屏观看；横屏下顶栏和页脚自动收起，画面尽量占满
 
 ## 内容
 
 - `index.html` —— 9 个场景：片头 / BEFORE / AFTER / PROVIDERS / FREE MODELS / 原理 / 声音场景 / Studio / 片尾
 - `film.js` —— 时间轴引擎：`buildTimeline()` / `render(t)` / `scheduleAudio()` / 手动试听 / BGM 开关
 - `film.css` —— 动效层
-- `styles.css` —— 纸感主题
-- `assets/logo.png`
+- `styles.css` —— 纸感主题与手机端 `@media` 适配
+- `assets/logo.png`、`assets/og.jpg` —— 站标与 1200×630 分享图
 - `audio/` —— 12 段人声 + 8bit 循环垫乐（页面实际使用的全部音频）
+
+## 分享与缓存
+
+- 页面带 Open Graph / Twitter Card 元信息，分享图固定为 `assets/og.jpg`。
+- 音频请求带版本号（`?v=2.0.1`），并走正常 HTTP 缓存，不再用 `cache: 'no-store'`；
+  换音频时同步改 `film.js` 里的 `AUDIO_V` 与 `index.html` 的资源版本号即可。
+
+## 检查
+
+GitHub Actions 在每次 push / PR 时跑 `.github/workflows/check.yml`：
+
+- `node --check film.js` 检查语法；
+- `scripts/check_site.py` 检查页面引用的本地资源、`film.js` 里的音频清单、OG 元信息、
+  初始时间码与场景数、LICENSE 与手机端样式是否齐全。
+
+本地也可以直接跑：
+
+```bash
+python3 scripts/check_site.py
+```
+
+## 许可
+
+- 代码（HTML / CSS / JS / 脚本）采用 **MIT License**，见 `LICENSE`。
+- `audio/` 下的样例音频仅用于演示，**不在 MIT 许可范围内**，请勿单独提取、再分发或商用；
+  详见 `audio/README.md`。
 
 ## 说明
 
