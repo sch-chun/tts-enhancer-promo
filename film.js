@@ -846,45 +846,217 @@
     }
   }
 
-  /* ---------------- BGM：8bit 循环，跟着播放起停，人声一响就闪避 ---------------- */
-  const BGM = { buf: null, src: null, gain: null, level: 0.45, duck: 0.4, enabled: true };
+  /* ---------------- BGM：纯 Web Audio 8bit，无音频文件 ---------------- */
+  const BGM = {
+    enabled: true, level: 0.45, duck: 0.4,
+    gain: null, meter: null, timer: null, step: 0, nextTime: 0,
+    voices: new Set(), noise: null, waves: {},
+  };
+  const BGM_BPM = 100;
+  const BGM_BEAT = 60 / BGM_BPM;
+  const BGM_BAR = BGM_BEAT * 4;
+  const BGM_STEP = BGM_BEAT / 4;
+  const BGM_STEPS = 8 * 16;
+  const BGM_TRIM = 0.24;
+  const BGM_CHORDS = [
+    [57, 60, 64], // Am
+    [53, 57, 60], // F
+    [48, 52, 55], // C
+    [55, 59, 62], // G
+  ];
+  const BGM_MEL = [
+    [[0, 69, 0.75], [0.75, 72, 0.75], [1.5, 76, 1.5], [3, 74, 0.5], [3.5, 72, 0.5]],
+    [[0, 69, 0.75], [0.75, 72, 0.75], [1.5, 74, 0.75], [2.25, 72, 1.75]],
+    [[0, 76, 0.75], [0.75, 79, 0.75], [1.5, 76, 1.0], [2.5, 74, 0.5], [3, 72, 1.0]],
+    [[0, 74, 1.25], [1.25, 71, 0.75], [2, 67, 2.0]],
+  ];
+  const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-  async function loadBgm() {
-    if (!ctx) return;
-    for (const file of ['audio/bgm-8bit-loop.mp3', 'audio/bgm-8bit-loop.wav']) {
-      try {
-        const res = await fetch(`${file}?v=${AUDIO_V}`);
-        if (!res.ok) throw new Error(String(res.status));
-        BGM.buf = await ctx.decodeAudioData(await res.arrayBuffer());
-        return;
-      } catch (e) {
-        BGM.buf = null;
-      }
+  function bgmWave(duty) {
+    const key = duty.toFixed(3);
+    if (BGM.waves[key]) return BGM.waves[key];
+    const n = 24;
+    const real = new Float32Array(n);
+    const imag = new Float32Array(n);
+    for (let k = 1; k < n; k += 1) {
+      real[k] = (2 / (k * Math.PI)) * Math.sin(2 * Math.PI * k * duty);
+      imag[k] = (2 / (k * Math.PI)) * (1 - Math.cos(2 * Math.PI * k * duty));
+    }
+    BGM.waves[key] = ctx.createPeriodicWave(real, imag);
+    return BGM.waves[key];
+  }
+
+  function bgmEnv(at, dur, peak, attack, decay, sustain, release) {
+    const g = ctx.createGain();
+    const end = at + Math.max(0.02, dur);
+    const a = Math.max(0.002, attack);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak, at + a);
+    const sus = peak * sustain;
+    if (decay > 0) g.gain.linearRampToValueAtTime(sus, Math.min(end, at + a + decay));
+    else g.gain.setValueAtTime(sus, at + a);
+    g.gain.setValueAtTime(sus, end);
+    g.gain.linearRampToValueAtTime(0.0001, end + Math.max(0.01, release));
+    return g;
+  }
+
+  function bgmTone({ freq, at, dur, amp, pulse = 0, type = 'triangle', attack = 0.004, decay = 0, sustain = 0.85, release = 0.05, vib = 0 }) {
+    const osc = ctx.createOscillator();
+    if (pulse) osc.setPeriodicWave(bgmWave(pulse));
+    else osc.type = type;
+    osc.frequency.setValueAtTime(freq, at);
+    if (vib) {
+      const lfo = ctx.createOscillator();
+      const depth = ctx.createGain();
+      lfo.frequency.value = 5.2;
+      depth.gain.value = freq * vib;
+      lfo.connect(depth);
+      depth.connect(osc.frequency);
+      lfo.start(at);
+      lfo.stop(at + dur + release + 0.02);
+      BGM.voices.add(lfo);
+      lfo.onended = () => BGM.voices.delete(lfo);
+    }
+    const g = bgmEnv(at, dur, amp * BGM_TRIM, attack, decay, sustain, release);
+    osc.connect(g);
+    g.connect(BGM.gain);
+    osc.start(at);
+    osc.stop(at + dur + release + 0.02);
+    BGM.voices.add(osc);
+    osc.onended = () => BGM.voices.delete(osc);
+  }
+
+  function bgmNoise(at, dur, amp, decay, hp) {
+    if (!BGM.noise) {
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i += 1) data[i] = Math.random() * 2 - 1;
+      BGM.noise = buf;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = BGM.noise;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = hp;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(amp * BGM_TRIM, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(0.02, dur));
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(BGM.gain);
+    src.start(at, Math.random() * 0.4);
+    src.stop(at + dur + 0.02);
+    BGM.voices.add(src);
+    src.onended = () => BGM.voices.delete(src);
+  }
+
+  function bgmKick(at) {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, at);
+    osc.frequency.exponentialRampToValueAtTime(45, at + 0.14);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.7 * BGM_TRIM, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+    osc.connect(g);
+    g.connect(BGM.gain);
+    osc.start(at);
+    osc.stop(at + 0.2);
+    BGM.voices.add(osc);
+    osc.onended = () => BGM.voices.delete(osc);
+  }
+
+  function bgmStepAt(step, at) {
+    const bar = Math.floor(step / 16);
+    const s = step % 16;
+    const [root, third, fifth] = BGM_CHORDS[bar % 4];
+
+    bgmTone({
+      freq: midiHz([root, third, fifth, root + 12][s % 4]),
+      at, dur: BGM_BEAT * 0.22, amp: s % 4 === 0 ? 0.17 : 0.13,
+      pulse: 0.125, decay: 0.05, sustain: 0.25, release: 0.04,
+    });
+
+    const bassAt = [0, 6, 8, 14].indexOf(s);
+    if (bassAt >= 0) {
+      bgmTone({
+        freq: midiHz(root - 12 + (bassAt % 2 ? 12 : 0)),
+        at, dur: BGM_BEAT * 0.85, amp: 0.42, type: 'triangle',
+        attack: 0.006, release: 0.06,
+      });
+    }
+
+    if (s === 0) {
+      [[root, 0.055], [fifth, 0.045], [root + 12, 0.032]].forEach(([m, amp]) => {
+        bgmTone({ freq: midiHz(m), at, dur: BGM_BAR * 0.94, amp, type: 'triangle', attack: 0.28, release: 0.35 });
+      });
+    }
+
+    BGM_MEL[bar % 4].forEach(([beat, m, beats]) => {
+      if (Math.round(beat * 4) !== s) return;
+      bgmTone({
+        freq: midiHz(m), at, dur: beats * BGM_BEAT * 0.92, amp: 0.3,
+        pulse: 0.25, attack: 0.004, decay: 0.09, sustain: 0.55, release: 0.07, vib: 0.004,
+      });
+    });
+
+    if (s === 0 || s === 10) bgmKick(at);
+    if (s === 4 || s === 12) bgmNoise(at, 0.13, 0.3, 0.045, 1200);
+    if (s % 2 === 0) bgmNoise(at, 0.05, s % 4 === 0 ? 0.06 : 0.1, 0.012, 6000);
+  }
+
+  function scheduleBgm() {
+    if (!BGM.gain || !ctx) return;
+    if (BGM.nextTime < ctx.currentTime - 0.1) BGM.nextTime = ctx.currentTime + 0.05;
+    const horizon = ctx.currentTime + 1.0;
+    while (BGM.nextTime < horizon) {
+      bgmStepAt(BGM.step, BGM.nextTime);
+      BGM.step = (BGM.step + 1) % BGM_STEPS;
+      BGM.nextTime += BGM_STEP;
     }
   }
 
   function stopBgm() {
-    if (!BGM.src) return;
-    try { BGM.src.stop(); } catch (e) { /* noop */ }
-    try { BGM.src.disconnect(); } catch (e) { /* noop */ }
-    BGM.src = null;
-    BGM.gain = null;
+    if (BGM.timer) {
+      clearInterval(BGM.timer);
+      BGM.timer = null;
+    }
+    BGM.voices.forEach((node) => {
+      try { node.stop(); } catch (e) { /* noop */ }
+    });
+    BGM.voices.clear();
+    if (BGM.gain) {
+      try { BGM.gain.disconnect(); } catch (e) { /* noop */ }
+      BGM.gain = null;
+    }
+    if (BGM.meter) {
+      try { BGM.meter.disconnect(); } catch (e) { /* noop */ }
+      BGM.meter = null;
+    }
   }
 
   function startBgm(fromMs) {
-    if (!BGM.buf || !ctx || !BGM.enabled) return;
+    if (!ctx || !BGM.enabled) return;
     if (document.documentElement.classList.contains('render')) return;
     stopBgm();
-    const src = ctx.createBufferSource();
-    src.buffer = BGM.buf;
-    src.loop = true;
+    const now = ctx.currentTime;
     const g = ctx.createGain();
-    g.gain.value = 0;
-    g.gain.setTargetAtTime(BGM.level, ctx.currentTime, 0.12);
-    src.connect(g).connect(ctx.destination);
-    src.start(ctx.currentTime, (fromMs / 1000) % BGM.buf.duration);
-    BGM.src = src;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.setTargetAtTime(BGM.level, now + 0.01, 0.12);
+    const meter = ctx.createAnalyser();
+    meter.fftSize = 2048;
+    g.connect(meter);
+    meter.connect(ctx.destination);
+    BGM.meter = meter;
     BGM.gain = g;
+    const loop = BGM_STEPS * BGM_STEP;
+    const pos = ((fromMs / 1000) % loop + loop) % loop;
+    BGM.step = Math.floor(pos / BGM_STEP) % BGM_STEPS;
+    BGM.nextTime = now + 0.05;
+    BGM.timer = setInterval(scheduleBgm, 100);
+    scheduleBgm();
   }
 
   function voiceActive(ms) {
@@ -1278,7 +1450,6 @@
     await loadAudio();
     syncAudioBadge();
     mountBgmToggle();
-    await loadBgm();
     buildTimeline();
     Object.keys(STATE.buffers).forEach((k) => { STATE.peaks[k] = peaksFor(k); });
     buildTweens();
@@ -1300,8 +1471,26 @@
     window.__segments = STATE.segments;
     window.__segmentsFound = STATE.segFound;
     window.__preview = () => ({ key: PREVIEW.key, kind: PREVIEW.kind, p: +PREVIEW.p.toFixed(3), live: !!pv });
-    window.__bgm = () => ({ loaded: !!BGM.buf, playing: !!BGM.src, level: BGM.level,
-      enabled: BGM.enabled, gain: BGM.gain ? +BGM.gain.gain.value.toFixed(3) : null });
+    window.__bgm = () => {
+      let peak = null;
+      let rms = null;
+      if (BGM.meter) {
+        const buf = new Float32Array(BGM.meter.fftSize);
+        BGM.meter.getFloatTimeDomainData(buf);
+        let max = 0;
+        let sum = 0;
+        for (let i = 0; i < buf.length; i += 1) {
+          const v = buf[i];
+          max = Math.max(max, Math.abs(v));
+          sum += v * v;
+        }
+        peak = +max.toFixed(3);
+        rms = +Math.sqrt(sum / buf.length).toFixed(3);
+      }
+      return { mode: 'synth', playing: !!BGM.timer, step: BGM.step, level: BGM.level,
+        enabled: BGM.enabled, gain: BGM.gain ? +BGM.gain.gain.value.toFixed(3) : null,
+        voices: BGM.voices.size, peak, rms };
+    };
     window.__toggleBgm = toggleBgm;
 
     const dbg = $('#dbg');

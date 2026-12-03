@@ -51,11 +51,16 @@ for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
     target = ref.split("?", 1)[0].split("#", 1)[0]
     check((ROOT / target).is_file(), f"index.html references missing asset: {ref}")
 
-# film.js 里 FILES 表与 BGM 候选必须都能在 audio/ 下找到。
+# film.js 里 FILES 表引用的人声必须都能在 audio/ 下找到。
 for name in set(re.findall(r"^\s+\w+:\s*'([^']+\.mp3)',?\s*$", js, re.MULTILINE)):
     check((ROOT / "audio" / name).is_file(), f"film.js FILES entry missing: audio/{name}")
 for name in set(re.findall(r"'audio/([^']+\.(?:mp3|wav))'", js)):
     check((ROOT / "audio" / name).is_file(), f"film.js audio reference missing: audio/{name}")
+
+# BGM 必须是纯 Web Audio 合成，不能再引用或附带音频文件。
+check("bgm-8bit-loop" not in js and "bgm-8bit-loop" not in html, "page still references bgm-8bit-loop audio")
+check("bgmStepAt" in js and "createPeriodicWave" in js, "film.js missing Web Audio BGM synth")
+check(not list((ROOT / "audio").glob("bgm-*")), "audio/ must not contain BGM files")
 
 # 音频应走正常 HTTP 缓存，浏览器端不再强制 no-store。
 check("cache: 'no-store'" not in js, "film.js still disables audio cache with cache: 'no-store'")

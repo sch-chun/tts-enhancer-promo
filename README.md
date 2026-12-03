@@ -22,18 +22,19 @@ python -m http.server 8080
 ## 内容
 
 - `index.html` —— 9 个场景：片头 / BEFORE / AFTER / PROVIDERS / FREE MODELS / 原理 / 声音场景 / Studio / 片尾
-- `film.js` —— 时间轴引擎：`buildTimeline()` / `render(t)` / `scheduleAudio()` / 手动试听 / BGM 开关
+- `film.js` —— 时间轴引擎：`buildTimeline()` / `render(t)` / `scheduleAudio()` / 手动试听 / 纯 Web Audio 8bit BGM
 - `film.css` —— 动效层
 - `styles.css` —— 纸感主题与手机端 `@media` 适配
 - `assets/logo.png`、`assets/og.jpg` —— 站标与 1200×630 分享图
 - `assets/favicon.ico`、`assets/favicon-32.png`、`assets/apple-touch-icon.png` —— 浏览器标签页与 iOS 主屏图标
-- `audio/` —— 12 段人声 + 8bit 循环垫乐（页面实际使用的全部音频）
+- `audio/` —— 12 段人声样例；BGM 由 `film.js` 实时合成，不再附带音频文件
 
 ## 分享与缓存
 
 - 页面带 Open Graph / Twitter Card 元信息，分享图固定为 `assets/og.jpg`。
-- 音频请求带版本号（`?v=2.0.1`），并走正常 HTTP 缓存，不再用 `cache: 'no-store'`；
-  换音频时同步改 `film.js` 里的 `AUDIO_V` 与 `index.html` 的资源版本号即可。
+- 人声请求带版本号（`?v=2.0.1`），并走正常 HTTP 缓存，不再用 `cache: 'no-store'`；
+  换人声时同步改 `film.js` 里的 `AUDIO_V` 即可。
+- BGM 不读文件：`bgmStepAt()` 按 100 BPM、Am–F–C–G 八小节循环现场合成，方波/三角波/噪声全部来自 Web Audio。
 
 ## 检查
 
@@ -58,6 +59,6 @@ python3 scripts/check_site.py
 ## 说明
 
 - 时间轴总长 156.09s；声音场景用的是百炼 `qwen-audio-3.1-tts-next` 一次生成的台词 + 音效 + 环境音。
-- 页面里所有音频都是各 TTS 供应商生成的真实样例，仅用于演示。
+- 页面里的人声都是各 TTS 供应商生成的真实样例，仅用于演示。
 - 片尾信息对应插件 v2.0.0（AstrBot ≥ 4.30.0 / Python ≥ 3.12 / 13 个适配器）。
-- 未包含：渲染帧、成片、试听页、旧音频备份和 BGM 生成脚本。
+- 未包含：渲染帧、成片、试听页、旧音频备份。`bgm-chiptune.py` 只用于成片离线混音，网页端不依赖它。
