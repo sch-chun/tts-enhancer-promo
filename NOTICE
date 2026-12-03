@@ -3,9 +3,9 @@ Copyright (c) 2026 sch-chun
 
 本仓库的代码（HTML / CSS / JavaScript / 检查脚本）采用 MIT License，见 LICENSE。
 
-许可例外：`audio/` 目录下的所有人声与 BGM 是第三方语音服务生成的样例，仅用于本
-宣传页演示，不在 MIT 许可范围内；不得单独提取、再分发或用于商业用途，相关权利
-归各语音服务提供方所有。详见 `audio/README.md`。
+许可例外：`audio/` 目录下的所有人声样例是第三方语音服务生成的，仅用于本宣传页
+演示，不在 MIT 许可范围内；不得单独提取、再分发或用于商业用途，相关权利归各
+语音服务提供方所有。详见 `audio/README.md`。
 
 Excluded assets: all files under `audio/` are third-party TTS samples included
 for demonstration only. They are not covered by the MIT License and may not be
