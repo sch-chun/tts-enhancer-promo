@@ -26,6 +26,7 @@ python -m http.server 8080
 - `film.css` —— 动效层
 - `styles.css` —— 纸感主题与手机端 `@media` 适配
 - `assets/logo.png`、`assets/og.jpg` —— 站标与 1200×630 分享图
+- `assets/favicon.ico`、`assets/favicon-32.png`、`assets/apple-touch-icon.png` —— 浏览器标签页与 iOS 主屏图标
 - `audio/` —— 12 段人声 + 8bit 循环垫乐（页面实际使用的全部音频）
 
 ## 分享与缓存

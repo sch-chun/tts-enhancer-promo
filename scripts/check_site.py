@@ -33,6 +33,9 @@ required = [
     ".nojekyll",
     "assets/logo.png",
     "assets/og.jpg",
+    "assets/favicon.ico",
+    "assets/favicon-32.png",
+    "assets/apple-touch-icon.png",
     "audio/README.md",
 ]
 for rel in required:
