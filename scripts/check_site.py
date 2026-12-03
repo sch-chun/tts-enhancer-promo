@@ -28,6 +28,7 @@ required = [
     "film.css",
     "film.js",
     "LICENSE",
+    "NOTICE",
     "README.md",
     ".nojekyll",
     "assets/logo.png",
@@ -36,6 +37,9 @@ required = [
 ]
 for rel in required:
     check((ROOT / rel).is_file(), f"missing required file: {rel}")
+
+notice = (ROOT / "NOTICE").read_text(encoding="utf-8") if (ROOT / "NOTICE").is_file() else ""
+check("audio/" in notice and "MIT" in notice, "NOTICE must exclude audio/ from the MIT license")
 
 # 页面里引用的本地资源必须存在（忽略外链、锚点与内联 data URI）。
 for ref in re.findall(r'(?:src|href)="([^"]+)"', html):

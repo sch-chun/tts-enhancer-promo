@@ -52,7 +52,7 @@ python3 scripts/check_site.py
 
 - 代码（HTML / CSS / JS / 脚本）采用 **MIT License**，见 `LICENSE`。
 - `audio/` 下的样例音频仅用于演示，**不在 MIT 许可范围内**，请勿单独提取、再分发或商用；
-  详见 `audio/README.md`。
+  详见 `audio/README.md` 与 `NOTICE`。
 
 ## 说明
 
